@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/png" href="icon.png">
+<title>Portfolio Prompt Generator | Tutorials Point BD</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0d0d;
+    --surface: #141414;
+    --surface2: #1a1a1a;
+    --border: #2a2a2a;
+    --accent: #7c3aed;
+    --accent2: #a78bfa;
+    --accent-glow: rgba(124,58,237,0.18);
+    --text: #f0f0f0;
+    --muted: #666;
+    --muted2: #888;
+    --green: #22c55e;
+    --red: #ef4444;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; min-height: 100vh; overflow-x: hidden; }
+  .orb { position: fixed; border-radius: 50%; filter: blur(120px); pointer-events: none; z-index: 0; }
+  .orb-1 { width: 600px; height: 600px; background: rgba(124,58,237,0.12); top: -200px; left: -100px; }
+  .orb-2 { width: 400px; height: 400px; background: rgba(167,139,250,0.07); bottom: 100px; right: -100px; }
+
+  header {
+    position: relative; z-index: 10;
+    padding: 40px 24px 28px;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(180deg, rgba(124,58,237,0.06) 0%, transparent 100%);
+  }
+  .logo-pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 100px; padding: 6px 14px;
+    font-size: 0.72rem; font-weight: 500; color: var(--accent2);
+    letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 18px;
+  }
+  .logo-pill span { color: var(--green); font-size: 0.6rem; }
+  header h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(1.8rem, 4vw, 3rem);
+    font-weight: 800; line-height: 1.05; letter-spacing: -0.03em;
+    background: linear-gradient(135deg, #fff 0%, var(--accent2) 60%, var(--accent) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin-bottom: 10px;
+  }
+  header p { color: var(--muted2); font-size: 0.9rem; max-width: 480px; margin: 0 auto; line-height: 1.6; }
+
+  .app {
+    position: relative; z-index: 10;
+    display: grid; grid-template-columns: 1fr 400px;
+    gap: 0; max-width: 1400px; margin: 0 auto;
+    min-height: calc(100vh - 200px);
+  }
+
+  .left-panel { padding: 28px 24px; border-right: 1px solid var(--border); overflow-y: auto; }
+  .section { margin-bottom: 30px; }
+  .section-label {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 0.68rem; font-weight: 600; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--muted); margin-bottom: 14px;
+  }
+  .section-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+  .section-label .icon {
+    width: 22px; height: 22px; background: var(--surface2);
+    border: 1px solid var(--border); border-radius: 6px;
+    display: flex; align-items: center; justify-content: center; font-size: 0.68rem;
+  }
+
+  .input-group { margin-bottom: 12px; }
+  .input-label { display: block; font-size: 0.75rem; font-weight: 500; color: var(--muted2); margin-bottom: 6px; }
+
+  input[type="text"], input[type="email"], input[type="url"],
+  input[type="number"], textarea, select {
+    width: 100%; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; padding: 9px 12px; color: var(--text);
+    font-family: 'Inter', sans-serif; font-size: 0.85rem;
+    outline: none; transition: border-color 0.2s, box-shadow 0.2s; -webkit-appearance: none;
+  }
+  input:focus, textarea:focus, select:focus {
+    border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow);
+  }
+  select {
+    cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23666' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 12px center; padding-right: 36px;
+  }
+  textarea { resize: vertical; min-height: 72px; line-height: 1.5; }
+
+  .chip-group { display: flex; flex-wrap: wrap; gap: 7px; }
+  .chip {
+    padding: 5px 12px; background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 100px; font-size: 0.75rem; font-weight: 500; color: var(--muted2);
+    cursor: pointer; transition: all 0.18s; user-select: none;
+  }
+  .chip:hover { border-color: var(--accent2); color: var(--accent2); }
+  .chip.on { background: var(--accent-glow); border-color: var(--accent); color: var(--accent2); }
+
+  .toggle-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 14px; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; margin-bottom: 7px;
+  }
+  .toggle-info { display: flex; flex-direction: column; gap: 2px; }
+  .toggle-title { font-size: 0.82rem; font-weight: 500; color: var(--text); }
+  .toggle-desc { font-size: 0.68rem; color: var(--muted); }
+  .sw { position: relative; width: 38px; height: 21px; flex-shrink: 0; }
+  .sw input { opacity: 0; width: 0; height: 0; }
+  .sw-track {
+    position: absolute; inset: 0; background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 100px; cursor: pointer; transition: 0.2s;
+  }
+  .sw-track::after {
+    content: ''; position: absolute; width: 15px; height: 15px;
+    background: var(--muted); border-radius: 50%; top: 2px; left: 2px; transition: 0.2s;
+  }
+  .sw input:checked + .sw-track { background: var(--accent); border-color: var(--accent); }
+  .sw input:checked + .sw-track::after { transform: translateX(17px); background: white; }
+
+  .counter-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 14px; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; margin-bottom: 8px;
+  }
+  .counter-label { font-size: 0.82rem; color: var(--text); font-weight: 500; }
+  .counter-ctrl { display: flex; align-items: center; gap: 8px; }
+  .cnt-btn {
+    width: 24px; height: 24px; background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 7px; color: var(--text); font-size: 1rem; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; transition: 0.15s;
+  }
+  .cnt-btn:hover { border-color: var(--accent); color: var(--accent2); }
+  .cnt-val { font-size: 0.88rem; font-weight: 600; color: var(--text); min-width: 18px; text-align: center; }
+
+  .color-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(75px, 1fr)); gap: 7px; margin-bottom: 12px; }
+  .color-swatch {
+    padding: 7px 8px; border-radius: 10px; border: 2px solid transparent;
+    cursor: pointer; transition: 0.18s; text-align: center;
+  }
+  .color-swatch .dots { display: flex; justify-content: center; gap: 3px; margin-bottom: 5px; }
+  .color-swatch .dot { width: 9px; height: 9px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.1); }
+  .color-swatch .name { font-size: 0.62rem; color: var(--muted2); font-weight: 500; }
+  .color-swatch:hover { background: var(--surface2); border-color: var(--border); }
+  .color-swatch.on { background: var(--surface2); border-color: var(--accent); }
+
+  .custom-color-row { display: flex; gap: 8px; align-items: flex-end; margin-bottom: 12px; }
+  .custom-color-row .input-group { flex: 1; margin-bottom: 0; }
+  .color-preview-dot {
+    width: 36px; height: 36px; border-radius: 50%; border: 2px solid var(--border);
+    flex-shrink: 0; cursor: pointer; transition: 0.2s;
+  }
+
+  .tags-wrap { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .tag-item {
+    display: flex; align-items: center; gap: 5px;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 100px; padding: 3px 9px; font-size: 0.73rem; color: var(--text);
+  }
+  .tag-item button { background: none; border: none; color: var(--muted); cursor: pointer; line-height: 1; padding: 0; font-size: 0.82rem; }
+  .tag-item button:hover { color: var(--red); }
+  .add-row { display: flex; gap: 7px; }
+  .add-row input { flex: 1; }
+  .add-btn {
+    background: var(--surface2); border: 1px solid var(--border); border-radius: 10px;
+    color: var(--accent2); padding: 0 12px; cursor: pointer;
+    font-size: 0.78rem; font-weight: 600; white-space: nowrap; transition: 0.15s;
+  }
+  .add-btn:hover { border-color: var(--accent); background: var(--accent-glow); }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+
+  .entry-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px; margin-bottom: 8px;
+  }
+  .entry-card-header {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 0.68rem; font-weight: 600; color: var(--muted);
+    letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 10px;
+  }
+  .entry-card-header button {
+    background: none; border: none; color: var(--muted); cursor: pointer;
+    font-size: 0.82rem; transition: color 0.15s;
+  }
+  .entry-card-header button:hover { color: var(--red); }
+  .add-entry-btn {
+    width: 100%; padding: 9px; background: var(--surface2); border: 1px dashed var(--border);
+    border-radius: 10px; color: var(--accent2); font-size: 0.8rem; font-weight: 500;
+    cursor: pointer; transition: 0.15s; text-align: center;
+  }
+  .add-entry-btn:hover { border-color: var(--accent); background: var(--accent-glow); }
+
+  .right-panel {
+    display: flex; flex-direction: column;
+    background: var(--surface); border-left: 1px solid var(--border);
+    position: sticky; top: 0; height: 100vh; overflow: hidden;
+  }
+  .panel-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 20px; border-bottom: 1px solid var(--border); flex-shrink: 0;
+  }
+  .panel-title { font-size: 0.75rem; font-weight: 600; color: var(--muted2); letter-spacing: 0.1em; text-transform: uppercase; }
+  .version-tabs { display: flex; gap: 4px; padding: 14px 20px 0; flex-shrink: 0; }
+  .vtab {
+    flex: 1; padding: 6px 8px; background: none; border: 1px solid var(--border);
+    border-radius: 7px; color: var(--muted); font-size: 0.66rem; font-weight: 600;
+    cursor: pointer; text-align: center; transition: 0.15s; letter-spacing: 0.04em;
+  }
+  .vtab.on { background: var(--accent-glow); border-color: var(--accent); color: var(--accent2); }
+  .vtab:hover:not(.on) { border-color: var(--muted); color: var(--muted2); }
+  .prompt-box {
+    flex: 1; overflow-y: auto; padding: 16px 20px;
+    font-family: 'Inter', monospace; font-size: 0.72rem; line-height: 1.7;
+    color: #c4c4c4; white-space: pre-wrap; word-break: break-word;
+  }
+  .actions { padding: 14px 20px; display: flex; gap: 7px; border-top: 1px solid var(--border); flex-shrink: 0; }
+  .btn-primary {
+    flex: 1; background: var(--accent); border: none; border-radius: 10px;
+    color: white; font-size: 0.8rem; font-weight: 600; padding: 10px 0;
+    cursor: pointer; transition: 0.2s; letter-spacing: 0.02em;
+  }
+  .btn-primary:hover { background: #6d28d9; }
+  .btn-icon {
+    width: 38px; height: 38px; background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 10px; color: var(--muted2); font-size: 0.9rem; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; transition: 0.15s; flex-shrink: 0;
+  }
+  .btn-icon:hover { border-color: var(--accent); color: var(--accent2); }
+
+  .history-wrap { padding: 0 20px 10px; flex-shrink: 0; border-top: 1px solid var(--border); max-height: 110px; overflow-y: auto; }
+  .history-title { font-size: 0.63rem; font-weight: 600; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; padding: 9px 0 7px; }
+  .history-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 5px 9px; border-radius: 7px; cursor: pointer; transition: 0.15s;
+    font-size: 0.7rem; color: var(--muted2); border: 1px solid transparent;
+  }
+  .history-item:hover { background: var(--surface); border-color: var(--border); color: var(--text); }
+
+  .toast {
+    position: fixed; bottom: 24px; right: 24px;
+    background: var(--surface2); border: 1px solid var(--accent); border-radius: 12px;
+    padding: 10px 18px; font-size: 0.8rem; color: var(--accent2);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.5); transform: translateY(80px); opacity: 0;
+    transition: 0.3s cubic-bezier(.34,1.56,.64,1); z-index: 1000;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  input[type="color"] { width: 36px; height: 36px; padding: 2px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); cursor: pointer; }
+
+  @media (max-width: 900px) {
+    .app { grid-template-columns: 1fr; }
+    .right-panel { position: relative; height: auto; min-height: 500px; border-left: none; border-top: 1px solid var(--border); }
+    .two-col, .three-col { grid-template-columns: 1fr; }
+  }
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #2a2a2a; border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: #444; }
+</style>
+</head>
+<body>
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+
+<header>
+  <div class="logo-pill"><span>●</span> Portfolio Prompt Generator v2</div>
+  <h1>Build Your Portfolio<br>Prompt Instantly</h1>
+  <p>Fill in your details — get a production-ready HTML portfolio generation prompt in seconds.</p>
+</header>
+
+<div class="app">
+  <div class="left-panel" id="leftPanel">
+
+    <!-- Personal Info -->
+    <div class="section">
+      <div class="section-label"><span class="icon">👤</span> Personal Info</div>
+      <div class="two-col">
+        <div class="input-group"><label class="input-label">Full Name</label><input type="text" id="name" placeholder="e.g. Tafsir Kabir Khan" oninput="render()"></div>
+        <div class="input-group"><label class="input-label">Professional Title</label><input type="text" id="title" placeholder="e.g. Data Analyst" oninput="render()"></div>
+      </div>
+      <div class="input-group"><label class="input-label">Short Bio / About (2–3 lines)</label><textarea id="bio" rows="2" placeholder="Passionate developer building clean, scalable web products..." oninput="render()"></textarea></div>
+      <div class="two-col">
+        <div class="input-group"><label class="input-label">Email</label><input type="email" id="email" placeholder="hello@example.com" oninput="render()"></div>
+        <div class="input-group"><label class="input-label">Phone (optional)</label><input type="text" id="phone" placeholder="+880 1XXX-XXXXXX" oninput="render()"></div>
+      </div>
+      <div class="two-col">
+        <div class="input-group"><label class="input-label">Location</label><input type="text" id="location" placeholder="Dhaka, Bangladesh" oninput="render()"></div>
+        <div class="input-group"><label class="input-label">Nationality</label><input type="text" id="nationality" placeholder="Bangladeshi" oninput="render()"></div>
+      </div>
+      <div class="two-col">
+        <div class="input-group"><label class="input-label">GitHub URL</label><input type="url" id="github" placeholder="github.com/username" oninput="render()"></div>
+        <div class="input-group"><label class="input-label">LinkedIn URL</label><input type="url" id="linkedin" placeholder="linkedin.com/in/username" oninput="render()"></div>
+      </div>
+      <div class="two-col">
+        <div class="input-group"><label class="input-label">Portfolio / Website</label><input type="url" id="website" placeholder="https://yoursite.com" oninput="render()"></div>
+        <div class="input-group"><label class="input-label">Twitter / X</label><input type="text" id="twitter" placeholder="@username" oninput="render()"></div>
+      </div>
+      <div class="two-col">
+        <div class="input-group"><label class="input-label">Resume / CV Download Link</label><input type="url" id="resumeLink" placeholder="https://..." oninput="render()"></div>
+        <div class="input-group"><label class="input-label">Years of Experience</label><input type="number" id="yearsExp" placeholder="e.g. 4" min="0" max="50" oninput="render()"></div>
+      </div>
+      <div class="input-group"><label class="input-label">Profile Photo URL (optional)</label><input type="url" id="photoUrl" placeholder="https://..." oninput="render()"></div>
+    </div>
+
+    <!-- Skills -->
+    <div class="section">
+      <div class="section-label"><span class="icon">⚡</span> Skills & Technologies</div>
+      <div class="tags-wrap" id="skillTags"></div>
+      <div class="add-row">
+        <input type="text" id="skillInput" placeholder="Add a skill (e.g. React, Python, Figma)..." onkeydown="if(event.key==='Enter')addTag('skill')">
+        <button class="add-btn" onclick="addTag('skill')">+ Add</button>
+      </div>
+    </div>
+
+    <!-- Languages -->
+    <div class="section">
+      <div class="section-label"><span class="icon">🌐</span> Languages Known</div>
+      <div id="langCards"></div>
+      <button class="add-entry-btn" onclick="addLang()">+ Add Language</button>
+    </div>
+
+    <!-- Experience -->
+    <div class="section">
+      <div class="section-label"><span class="icon">💼</span> Work Experience</div>
+      <div id="expCards"></div>
+      <button class="add-entry-btn" onclick="addExp()">+ Add Experience</button>
+    </div>
+
+    <!-- Education -->
+    <div class="section">
+      <div class="section-label"><span class="icon">🎓</span> Education</div>
+      <div id="eduCards"></div>
+      <button class="add-entry-btn" onclick="addEdu()">+ Add Education</button>
+    </div>
+
+    <!-- Certifications -->
+    <div class="section">
+      <div class="section-label"><span class="icon">🏆</span> Certifications & Awards</div>
+      <div class="tags-wrap" id="certTags"></div>
+      <div class="add-row">
+        <input type="text" id="certInput" placeholder="e.g. AWS Certified Developer, Hackathon Winner..." onkeydown="if(event.key==='Enter')addTag('cert')">
+        <button class="add-btn" onclick="addTag('cert')">+ Add</button>
+      </div>
+    </div>
+
+    <!-- Projects -->
+    <div class="section">
+      <div class="section-label"><span class="icon">🗂</span> Projects</div>
+      <div class="counter-row">
+        <span class="counter-label">Number of Projects</span>
+        <div class="counter-ctrl">
+          <button class="cnt-btn" onclick="cnt('projects',-1)">−</button>
+          <span class="cnt-val" id="vProjects">3</span>
+          <button class="cnt-btn" onclick="cnt('projects',1)">+</button>
+        </div>
+      </div>
+      <div id="projectFields"></div>
+    </div>
+
+    <!-- Sections to include -->
+    <div class="section">
+      <div class="section-label"><span class="icon">📄</span> Sections to Include</div>
+      <div class="toggle-row"><div class="toggle-info"><span class="toggle-title">Hero Section</span><span class="toggle-desc">Name, title & CTA button</span></div><label class="sw"><input type="checkbox" id="tHero" checked onchange="render()"><span class="sw-track"></span></label></div>
+      <div class="toggle-row"><div class="toggle-info"><span class="toggle-title">About / Bio</span><span class="toggle-desc">Introduction, photo & personal info</span></div><label class="sw"><input type="checkbox" id="tAbout" checked onchange="render()"><span class="sw-track"></span></label></div>
+      <div class="toggle-row"><div class="toggle-info"><span class="toggle-title">Skills Section</span><span class="toggle-desc">Tech stack with icons or badges</span></div><label class="sw"><input type="checkbox" id="tSkills" checked onchange="render()"><span class="sw-track"></span></label></div>
+      <div class="toggle-row"><div class="toggle-info"><span class="toggle-title">Work Experience</span><span class="toggle-desc">Job history timeline</span></div><label class="sw"><input type="checkbox" id="tExp" checked onchange="render()"><span class="sw-track"></span></label></div>
+      <div class="toggle-row"><div class="toggle-info"><span class="toggle-title">Education</span><span class="toggle-desc">Degrees & academic background</span></div><label class="sw"><input type="checkbox" id="tEdu" checked onchange="render()"><span class="sw-track"></span></label></div>
+      <div class="toggle-row"><div class="toggle-info"><span class="toggle-title">Certifications / Awards</span><span class="toggle-desc">Professional certifications & achievements</span></div><label class="sw"><input type="checkbox" id="tCert" onchange="render()"><span class="sw-track"></span></label></div>
+      <div class="toggle-row"><div class="toggle-info"><span class="toggle-title">Projects Section</span><span class="toggle-desc">Portfolio project cards</span></div><label class="sw"><input type="checkbox" id="tProjects" checked onchange="render()"><span class="sw-track"></span></label></div>
+      <div class="toggle-row"><div class="toggle-info"><span class="toggle-title">Languages</span><span class="toggle-desc">Languages known with proficiency</span></div><label class="sw"><input type="checkbox" id="tLangs" onchange="render()"><span class="sw-track"></span></label></div>
+      <div class="toggle-row"><div class="toggle-info"><span class="toggle-title">Testimonials</span><span class="toggle-desc">Client/colleague reviews</span></div><label class="sw"><input type="checkbox" id="tTestimonials" onchange="render()"><span class="sw-track"></span></label></div>
+      <div class="toggle-row"><div class="toggle-info"><span class="toggle-title">Blog / Articles</span><span class="toggle-desc">Latest articles or posts</span></div><label class="sw"><input type="checkbox" id="tBlog" onchange="render()"><span class="sw-track"></span></label></div>
+      <div class="toggle-row"><div class="toggle-info"><span class="toggle-title">Contact Form</span><span class="toggle-desc">Reach-out form with fields</span></div><label class="sw"><input type="checkbox" id="tContact" checked onchange="render()"><span class="sw-track"></span></label></div>
+      <div class="toggle-row"><div class="toggle-info"><span class="toggle-title">Footer</span><span class="toggle-desc">Social links & copyright</span></div><label class="sw"><input type="checkbox" id="tFooter" checked onchange="render()"><span class="sw-track"></span></label></div>
+    </div>
+
+    <!-- Design Style -->
+    <div class="section">
+      <div class="section-label"><span class="icon">🎨</span> Design Style</div>
+      <div class="input-group">
+        <label class="input-label">Overall Aesthetic</label>
+        <div class="chip-group" id="chips-aesthetic">
+          <span class="chip on" data-g="aesthetic">Minimal & Clean</span>
+          <span class="chip" data-g="aesthetic">Bold & Creative</span>
+          <span class="chip" data-g="aesthetic">Dark & Techy</span>
+          <span class="chip" data-g="aesthetic">Glassmorphism</span>
+          <span class="chip" data-g="aesthetic">Brutalist</span>
+          <span class="chip" data-g="aesthetic">Neumorphism</span>
+          <span class="chip" data-g="aesthetic">Editorial Magazine</span>
+          <span class="chip" data-g="aesthetic">3D & Immersive</span>
+        </div>
+      </div>
+      <div class="input-group">
+        <label class="input-label">Layout Type</label>
+        <div class="chip-group" id="chips-layout">
+          <span class="chip on" data-g="layout">Single Page</span>
+          <span class="chip" data-g="layout">Multi Page</span>
+          <span class="chip" data-g="layout">Grid Masonry</span>
+          <span class="chip" data-g="layout">Full Screen Sections</span>
+          <span class="chip" data-g="layout">Sidebar Nav</span>
+        </div>
+      </div>
+      <div class="input-group">
+        <label class="input-label">Animation Level</label>
+        <div class="chip-group" id="chips-anim">
+          <span class="chip" data-g="anim">None</span>
+          <span class="chip on" data-g="anim">Subtle</span>
+          <span class="chip" data-g="anim">Moderate</span>
+          <span class="chip" data-g="anim">Heavy / Wow</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Color Palette -->
+    <div class="section">
+      <div class="section-label"><span class="icon">🖌</span> Color Palette</div>
+      <div class="color-grid" id="colorGrid"></div>
+      <div style="margin-top: 4px; margin-bottom: 10px;">
+        <div class="input-label" style="margin-bottom: 8px;">🎛 Custom Colors</div>
+        <div class="two-col">
+          <div class="input-group" style="margin-bottom:0">
+            <label class="input-label">Background</label>
+            <div style="display:flex; gap:8px; align-items:center;">
+              <input type="color" id="cBg" value="#0d0d0d" oninput="setCustomColor()">
+              <input type="text" id="cBgHex" value="#0d0d0d" placeholder="#0d0d0d" oninput="syncColorFromHex('cBg','cBgHex')" style="font-size:0.78rem;">
+            </div>
+          </div>
+          <div class="input-group" style="margin-bottom:0">
+            <label class="input-label">Primary / Accent</label>
+            <div style="display:flex; gap:8px; align-items:center;">
+              <input type="color" id="cPrimary" value="#7c3aed" oninput="setCustomColor()">
+              <input type="text" id="cPrimaryHex" value="#7c3aed" placeholder="#7c3aed" oninput="syncColorFromHex('cPrimary','cPrimaryHex')" style="font-size:0.78rem;">
+            </div>
+          </div>
+          <div class="input-group" style="margin-bottom:0">
+            <label class="input-label">Secondary / Highlight</label>
+            <div style="display:flex; gap:8px; align-items:center;">
+              <input type="color" id="cSecondary" value="#a78bfa" oninput="setCustomColor()">
+              <input type="text" id="cSecondaryHex" value="#a78bfa" placeholder="#a78bfa" oninput="syncColorFromHex('cSecondary','cSecondaryHex')" style="font-size:0.78rem;">
+            </div>
+          </div>
+          <div class="input-group" style="margin-bottom:0">
+            <label class="input-label">Text Color</label>
+            <div style="display:flex; gap:8px; align-items:center;">
+              <input type="color" id="cText" value="#f0f0f0" oninput="setCustomColor()">
+              <input type="text" id="cTextHex" value="#f0f0f0" placeholder="#f0f0f0" oninput="syncColorFromHex('cText','cTextHex')" style="font-size:0.78rem;">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Typography -->
+    <div class="section">
+      <div class="section-label"><span class="icon">Tt</span> Typography</div>
+      <div class="two-col">
+        <div class="input-group">
+          <label class="input-label">Heading Font</label>
+          <select id="fontHead" onchange="updateFontPreview()">
+            <option>Inter</option>
+            <option>Syne</option>
+            <option>Space Grotesk</option>
+            <option>Playfair Display</option>
+            <option>Clash Display</option>
+            <option>DM Serif Display</option>
+            <option>Cabinet Grotesk</option>
+            <option>Fraunces</option>
+            <option>Bebas Neue</option>
+            <option>Satoshi</option>
+            <option>Raleway</option>
+            <option>Montserrat</option>
+            <option>Oswald</option>
+            <option>Poppins</option>
+            <option>Custom...</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <label class="input-label">Body Font</label>
+          <select id="fontBody" onchange="updateFontPreview()">
+            <option>Inter</option>
+            <option>DM Sans</option>
+            <option>Manrope</option>
+            <option>Plus Jakarta Sans</option>
+            <option>Nunito</option>
+            <option>Lato</option>
+            <option>Source Sans 3</option>
+            <option>IBM Plex Sans</option>
+            <option>Roboto</option>
+            <option>Open Sans</option>
+            <option>Poppins</option>
+            <option>Custom...</option>
+          </select>
+        </div>
+      </div>
+      <div class="two-col" id="customFontRow" style="display:none;">
+        <div class="input-group"><label class="input-label">Custom Heading Font</label><input type="text" id="customFontHead" placeholder="e.g. Kalnia, Bricolage Grotesque" oninput="render()"></div>
+        <div class="input-group"><label class="input-label">Custom Body Font</label><input type="text" id="customFontBody" placeholder="e.g. Geist, Readex Pro" oninput="render()"></div>
+      </div>
+      <div id="fontPreview" style="margin-top:10px; padding:12px 14px; background:var(--surface); border:1px solid var(--border); border-radius:10px;">
+        <div style="font-size:0.65rem; color:var(--muted); margin-bottom:6px; letter-spacing:0.08em; text-transform:uppercase;">Preview</div>
+        <div id="fontPreviewHead" style="font-size:1.2rem; color:var(--text); margin-bottom:4px;">The quick brown fox</div>
+        <div id="fontPreviewBody" style="font-size:0.82rem; color:var(--muted2); line-height:1.5;">Full-stack developer crafting elegant digital experiences.</div>
+      </div>
+    </div>
+
+    <!-- Advanced Features -->
+    <div class="section">
+      <div class="section-label"><span class="icon">⚙️</span> Features & Code Quality</div>
+      <div class="toggle-row"><div class="toggle-info"><span class="toggle-title">Dark / Light Mode Toggle</span><span class="toggle-desc">CSS variable-based theme switch</span></div><label class="sw"><input type="checkbox" id="fDarkMode" onchange="render()"><span class="sw-track"></span></label></div>
+      <div class="toggle-row"><div class="toggle-info"><span class="toggle-title">Sticky Navigation</span><span class="toggle-desc">Fixed top nav with scroll-spy</span></div><label class="sw"><input type="checkbox" id="fStickyNav" checked onchange="render()"><span class="sw-track"></span></label></div>
+      <div class="toggle-row"><div class="toggle-info"><span class="toggle-title">Mobile Responsive</span><span class="toggle-desc">Fully responsive with hamburger menu</span></div><label class="sw"><input type="checkbox" id="fResponsive" checked onchange="render()"><span class="sw-track"></span></label></div>
+      <div class="toggle-row"><div class="toggle-info"><span class="toggle-title">Scroll Animations</span><span class="toggle-desc">Intersection Observer fade-ins</span></div><label class="sw"><input type="checkbox" id="fScrollAnim" checked onchange="render()"><span class="sw-track"></span></label></div>
+      <div class="toggle-row"><div class="toggle-info"><span class="toggle-title">Typing Animation</span><span class="toggle-desc">Typewriter effect on hero title</span></div><label class="sw"><input type="checkbox" id="fTyping" onchange="render()"><span class="sw-track"></span></label></div>
+      <div class="toggle-row"><div class="toggle-info"><span class="toggle-title">Particle / Canvas BG</span><span class="toggle-desc">Animated background with JS</span></div><label class="sw"><input type="checkbox" id="fParticle" onchange="render()"><span class="sw-track"></span></label></div>
+      <div class="toggle-row"><div class="toggle-info"><span class="toggle-title">Smooth Scroll</span><span class="toggle-desc">CSS scroll-behavior: smooth</span></div><label class="sw"><input type="checkbox" id="fSmooth" checked onchange="render()"><span class="sw-track"></span></label></div>
+      <div class="toggle-row"><div class="toggle-info"><span class="toggle-title">SEO Meta Tags</span><span class="toggle-desc">Title, description, Open Graph tags</span></div><label class="sw"><input type="checkbox" id="fSEO" checked onchange="render()"><span class="sw-track"></span></label></div>
+      <div class="toggle-row"><div class="toggle-info"><span class="toggle-title">Skill Progress Bars</span><span class="toggle-desc">Animated skill proficiency bars</span></div><label class="sw"><input type="checkbox" id="fSkillBars" onchange="render()"><span class="sw-track"></span></label></div>
+      <div class="toggle-row"><div class="toggle-info"><span class="toggle-title">Back to Top Button</span><span class="toggle-desc">Floating scroll-to-top button</span></div><label class="sw"><input type="checkbox" id="fBackTop" checked onchange="render()"><span class="sw-track"></span></label></div>
+      <div class="toggle-row"><div class="toggle-info"><span class="toggle-title">Copy Email Button</span><span class="toggle-desc">One-click email copy in contact</span></div><label class="sw"><input type="checkbox" id="fCopyEmail" onchange="render()"><span class="sw-track"></span></label></div>
+      <div class="toggle-row"><div class="toggle-info"><span class="toggle-title">Single File (No CDN)</span><span class="toggle-desc">Pure HTML/CSS/JS, no dependencies</span></div><label class="sw"><input type="checkbox" id="fSingleFile" onchange="render()"><span class="sw-track"></span></label></div>
+    </div>
+
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div class="right-panel">
+    <div class="panel-header">
+      <span class="panel-title">Generated Prompt</span>
+      <span style="font-size:0.7rem; color:var(--muted);" id="charCount">0 chars</span>
+    </div>
+    <div class="version-tabs">
+      <button class="vtab on" data-v="1">Standard</button>
+      <button class="vtab" data-v="2">Detailed</button>
+      <button class="vtab" data-v="3">Cursor/V0</button>
+    </div>
+    <div class="prompt-box" id="promptBox"></div>
+    <div class="history-wrap" id="historyWrap">
+      <div class="history-title">Recent Copies</div>
+      <div id="historyList" style="color:var(--muted); font-size:0.7rem; text-align:center; padding:5px 0;">No history yet</div>
+    </div>
+    <div class="actions">
+      <button class="btn-primary" id="copyBtn">📋 Copy Prompt</button>
+      <button class="btn-icon" title="Reset" onclick="resetAll()">↺</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast">✅ Copied to clipboard!</div>
+
+<script>
+const S = {
+  skills: ['HTML', 'CSS', 'JavaScript', 'React', 'Node.js'],
+  certs: [],
+  langs: [{ name: 'English', level: 'Fluent' }, { name: 'Bengali', level: 'Native' }],
+  experiences: [{ company: 'Tech Company', role: 'Frontend Developer', period: '2022 – Present', desc: 'Built scalable web apps using React and TypeScript.' }],
+  educations: [{ institution: 'University of Dhaka', degree: 'BSc in Computer Science', period: '2018 – 2022', gpa: '3.8/4.0' }],
+  projects: 3,
+  projectData: [
+    { name: 'E-Commerce App', desc: 'Full-stack shopping platform with auth & payments', tech: 'React, Node.js, MongoDB', link: '' },
+    { name: 'Portfolio CMS', desc: 'Headless CMS for managing portfolio content', tech: 'Next.js, Sanity, Tailwind', link: '' },
+    { name: 'AI Chat App', desc: 'Real-time AI chatbot with streaming responses', tech: 'Python, FastAPI, WebSockets', link: '' },
+  ],
+  version: 1,
+  palette: 'Dark Purple',
+  customColors: { bg: '#0d0d0d', primary: '#7c3aed', secondary: '#a78bfa', text: '#f0f0f0' },
+  useCustomColors: false,
+  history: [],
+};
+
+const palettes = [
+  { name: 'Dark Purple', colors: ['#0d0d0d','#7c3aed','#a78bfa','#ffffff'] },
+  { name: 'Midnight Blue', colors: ['#090e1a','#1e40af','#60a5fa','#f8fafc'] },
+  { name: 'Forest Green', colors: ['#0a0f0a','#166534','#4ade80','#f0fdf4'] },
+  { name: 'Rose Gold', colors: ['#1a0a0a','#9f1239','#fb7185','#fff1f2'] },
+  { name: 'Slate Mono', colors: ['#0f172a','#334155','#94a3b8','#f1f5f9'] },
+  { name: 'Orange Ember', colors: ['#0f0a00','#c2410c','#fb923c','#fff7ed'] },
+  { name: 'Teal Ocean', colors: ['#00171f','#0e7490','#22d3ee','#ecfeff'] },
+  { name: 'Pure White', colors: ['#ffffff','#6366f1','#818cf8','#1e1b4b'] },
+  { name: 'Sand & Gold', colors: ['#1a1408','#b45309','#fbbf24','#fef9ee'] },
+  { name: 'Cyber Pink', colors: ['#0d000d','#be185d','#f472b6','#fff0f8'] },
+];
+
+function init() {
+  const cg = document.getElementById('colorGrid');
+  cg.innerHTML = palettes.map(p => `
+    <div class="color-swatch ${p.name === S.palette ? 'on' : ''}" onclick="setPalette('${p.name}')">
+      <div class="dots">${p.colors.map(c => `<div class="dot" style="background:${c}"></div>`).join('')}</div>
+      <div class="name">${p.name}</div>
+    </div>
+  `).join('');
+
+  document.querySelectorAll('.chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      const g = chip.dataset.g;
+      document.querySelectorAll(`.chip[data-g="${g}"]`).forEach(c => c.classList.remove('on'));
+      chip.classList.add('on');
+      render();
+    });
+  });
+
+  renderExpCards();
+  renderEduCards();
+  renderLangCards();
+  renderProjectFields();
+  renderSkills();
+  renderCerts();
+  updateFontPreview();
+  render();
+}
+
+function setPalette(name) {
+  S.palette = name;
+  S.useCustomColors = false;
+  const p = palettes.find(x => x.name === name);
+  if (p) {
+    document.getElementById('cBg').value = p.colors[0];
+    document.getElementById('cBgHex').value = p.colors[0];
+    document.getElementById('cPrimary').value = p.colors[1];
+    document.getElementById('cPrimaryHex').value = p.colors[1];
+    document.getElementById('cSecondary').value = p.colors[2];
+    document.getElementById('cSecondaryHex').value = p.colors[2];
+    document.getElementById('cText').value = p.colors[3];
+    document.getElementById('cTextHex').value = p.colors[3];
+  }
+  document.querySelectorAll('.color-swatch').forEach((el, i) => {
+    el.classList.toggle('on', palettes[i].name === name);
+  });
+  render();
+}
+
+function setCustomColor() {
+  S.useCustomColors = true;
+  S.palette = 'Custom';
+  document.querySelectorAll('.color-swatch').forEach(el => el.classList.remove('on'));
+  S.customColors.bg = document.getElementById('cBg').value;
+  S.customColors.primary = document.getElementById('cPrimary').value;
+  S.customColors.secondary = document.getElementById('cSecondary').value;
+  S.customColors.text = document.getElementById('cText').value;
+  document.getElementById('cBgHex').value = S.customColors.bg;
+  document.getElementById('cPrimaryHex').value = S.customColors.primary;
+  document.getElementById('cSecondaryHex').value = S.customColors.secondary;
+  document.getElementById('cTextHex').value = S.customColors.text;
+  render();
+}
+
+function syncColorFromHex(pickerId, hexId) {
+  const hex = document.getElementById(hexId).value.trim();
+  if (/^#[0-9a-fA-F]{6}$/.test(hex)) {
+    document.getElementById(pickerId).value = hex;
+    setCustomColor();
+  }
+}
+
+function getColors() {
+  if (S.useCustomColors) {
+    return { name: 'Custom', colors: [S.customColors.bg, S.customColors.primary, S.customColors.secondary, S.customColors.text] };
+  }
+  return palettes.find(p => p.name === S.palette) || palettes[0];
+}
+
+function updateFontPreview() {
+  const fh = val('fontHead');
+  const fb = val('fontBody');
+  const showCustom = fh === 'Custom...' || fb === 'Custom...';
+  document.getElementById('customFontRow').style.display = showCustom ? 'grid' : 'none';
+  const headFont = fh === 'Custom...' ? (val('customFontHead') || 'sans-serif') : fh;
+  const bodyFont = fb === 'Custom...' ? (val('customFontBody') || 'sans-serif') : fb;
+  document.getElementById('fontPreviewHead').style.fontFamily = `'${headFont}', sans-serif`;
+  document.getElementById('fontPreviewBody').style.fontFamily = `'${bodyFont}', sans-serif`;
+  render();
+}
+
+function getFontHead() {
+  const fh = val('fontHead');
+  return fh === 'Custom...' ? (val('customFontHead') || 'Inter') : fh;
+}
+function getFontBody() {
+  const fb = val('fontBody');
+  return fb === 'Custom...' ? (val('customFontBody') || 'Inter') : fb;
+}
+
+function renderTags(arrKey, containerId) {
+  document.getElementById(containerId).innerHTML = S[arrKey].map((s,i) => `
+    <div class="tag-item">${s}<button onclick="removeTag('${arrKey}',${i})">×</button></div>
+  `).join('');
+}
+function renderSkills() { renderTags('skills','skillTags'); }
+function renderCerts() { renderTags('certs','certTags'); }
+function addTag(type) {
+  const isSkill = type === 'skill';
+  const inputId = isSkill ? 'skillInput' : 'certInput';
+  const arr = isSkill ? 'skills' : 'certs';
+  const inp = document.getElementById(inputId);
+  const v = inp.value.trim();
+  if (v && !S[arr].includes(v)) { S[arr].push(v); isSkill ? renderSkills() : renderCerts(); render(); }
+  inp.value = '';
+}
+function removeTag(arr, i) { S[arr].splice(i,1); arr === 'skills' ? renderSkills() : renderCerts(); render(); }
+
+function renderLangCards() {
+  const c = document.getElementById('langCards');
+  c.innerHTML = S.langs.map((l,i) => `
+    <div class="entry-card">
+      <div class="entry-card-header"><span>Language ${i+1}</span><button onclick="removeLang(${i})">✕ Remove</button></div>
+      <div class="two-col">
+        <div class="input-group"><label class="input-label">Language</label><input type="text" value="${l.name}" placeholder="e.g. English" oninput="updateLang(${i},'name',this.value)"></div>
+        <div class="input-group"><label class="input-label">Proficiency</label>
+          <select onchange="updateLang(${i},'level',this.value)">
+            ${['Native','Fluent','Advanced','Intermediate','Basic'].map(opt => `<option ${l.level===opt?'selected':''}>${opt}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+function addLang() { S.langs.push({name:'',level:'Intermediate'}); renderLangCards(); render(); }
+function removeLang(i) { S.langs.splice(i,1); renderLangCards(); render(); }
+function updateLang(i,f,v) { S.langs[i][f]=v; render(); }
+
+function renderExpCards() {
+  const c = document.getElementById('expCards');
+  c.innerHTML = S.experiences.map((e,i) => `
+    <div class="entry-card">
+      <div class="entry-card-header"><span>Experience ${i+1}</span><button onclick="removeExp(${i})">✕ Remove</button></div>
+      <div class="two-col">
+        <div class="input-group"><label class="input-label">Company / Organization</label><input type="text" value="${e.company}" placeholder="Company Name" oninput="updateExp(${i},'company',this.value)"></div>
+        <div class="input-group"><label class="input-label">Job Title / Role</label><input type="text" value="${e.role}" placeholder="Senior Developer" oninput="updateExp(${i},'role',this.value)"></div>
+      </div>
+      <div class="input-group"><label class="input-label">Period</label><input type="text" value="${e.period}" placeholder="Jan 2021 – Present" oninput="updateExp(${i},'period',this.value)"></div>
+      <div class="input-group" style="margin-bottom:0"><label class="input-label">Key Responsibilities / Achievements</label><textarea rows="2" oninput="updateExp(${i},'desc',this.value)" placeholder="Describe what you did and achieved...">${e.desc}</textarea></div>
+    </div>
+  `).join('');
+}
+function addExp() { S.experiences.push({company:'',role:'',period:'',desc:''}); renderExpCards(); render(); }
+function removeExp(i) { S.experiences.splice(i,1); renderExpCards(); render(); }
+function updateExp(i,f,v) { S.experiences[i][f]=v; render(); }
+
+function renderEduCards() {
+  const c = document.getElementById('eduCards');
+  c.innerHTML = S.educations.map((e,i) => `
+    <div class="entry-card">
+      <div class="entry-card-header"><span>Education ${i+1}</span><button onclick="removeEdu(${i})">✕ Remove</button></div>
+      <div class="input-group"><label class="input-label">Institution</label><input type="text" value="${e.institution}" placeholder="University / College Name" oninput="updateEdu(${i},'institution',this.value)"></div>
+      <div class="two-col">
+        <div class="input-group"><label class="input-label">Degree / Program</label><input type="text" value="${e.degree}" placeholder="BSc Computer Science" oninput="updateEdu(${i},'degree',this.value)"></div>
+        <div class="input-group"><label class="input-label">Period</label><input type="text" value="${e.period}" placeholder="2018 – 2022" oninput="updateEdu(${i},'period',this.value)"></div>
+      </div>
+      <div class="two-col">
+        <div class="input-group" style="margin-bottom:0"><label class="input-label">GPA / Result (optional)</label><input type="text" value="${e.gpa}" placeholder="3.8/4.0 or First Class" oninput="updateEdu(${i},'gpa',this.value)"></div>
+        <div class="input-group" style="margin-bottom:0"><label class="input-label">Relevant Courses (optional)</label><input type="text" value="${e.courses||''}" placeholder="Algorithms, ML, Databases" oninput="updateEdu(${i},'courses',this.value)"></div>
+      </div>
+    </div>
+  `).join('');
+}
+function addEdu() { S.educations.push({institution:'',degree:'',period:'',gpa:'',courses:''}); renderEduCards(); render(); }
+function removeEdu(i) { S.educations.splice(i,1); renderEduCards(); render(); }
+function updateEdu(i,f,v) { S.educations[i][f]=v; render(); }
+
+function cnt(key, d) {
+  const max = 12;
+  S[key] = Math.max(1, Math.min(max, S[key] + d));
+  document.getElementById('v' + key.charAt(0).toUpperCase() + key.slice(1)).textContent = S[key];
+  if (key === 'projects') renderProjectFields();
+  render();
+}
+
+function renderProjectFields() {
+  const wrap = document.getElementById('projectFields');
+  wrap.innerHTML = '';
+  for (let i = 0; i < S.projects; i++) {
+    const p = S.projectData[i] || { name:'', desc:'', tech:'', link:'' };
+    S.projectData[i] = p;
+    const d = document.createElement('div');
+    d.className = 'entry-card';
+    d.innerHTML = `
+      <div class="entry-card-header"><span>Project ${i+1}</span></div>
+      <div class="two-col">
+        <div class="input-group"><label class="input-label">Project Name</label><input type="text" value="${p.name}" placeholder="Project Name" oninput="updateProject(${i},'name',this.value)"></div>
+        <div class="input-group"><label class="input-label">Tech Stack</label><input type="text" value="${p.tech}" placeholder="React, Firebase" oninput="updateProject(${i},'tech',this.value)"></div>
+      </div>
+      <div class="input-group"><label class="input-label">Short Description</label><input type="text" value="${p.desc}" placeholder="What does it do?" oninput="updateProject(${i},'desc',this.value)"></div>
+      <div class="input-group" style="margin-bottom:0"><label class="input-label">Live Link / GitHub (optional)</label><input type="url" value="${p.link}" placeholder="https://..." oninput="updateProject(${i},'link',this.value)"></div>
+    `;
+    wrap.appendChild(d);
+  }
+}
+function updateProject(i,f,v) { S.projectData[i][f]=v; render(); }
+
+function val(id) { const el = document.getElementById(id); return el ? el.value.trim() : ''; }
+function chk(id) { const el = document.getElementById(id); return el ? el.checked : false; }
+function chip(g) { const el = document.querySelector(`.chip.on[data-g="${g}"]`); return el ? el.textContent : ''; }
+
+function getSections() {
+  return [
+    ['tHero','Hero Section (name, title, tagline, CTA button)'],
+    ['tAbout','About / Bio Section (photo, personal introduction, contact info)'],
+    ['tSkills','Skills & Tech Stack Section'],
+    ['tExp','Work Experience Timeline'],
+    ['tEdu','Education Section'],
+    ['tCert','Certifications & Awards Section'],
+    ['tProjects','Projects Showcase Section'],
+    ['tLangs','Languages Known Section'],
+    ['tTestimonials','Testimonials / Recommendations'],
+    ['tBlog','Blog / Articles Section'],
+    ['tContact','Contact Form Section'],
+    ['tFooter','Footer with social links & copyright'],
+  ].filter(([id]) => chk(id)).map(([,label]) => label);
+}
+
+function getFeatures() {
+  return [
+    ['fDarkMode','Dark / Light mode toggle (CSS variables)'],
+    ['fStickyNav','Sticky navigation with active section highlight'],
+    ['fResponsive','Mobile-responsive layout with hamburger menu'],
+    ['fScrollAnim','Scroll-triggered fade-in animations (Intersection Observer)'],
+    ['fTyping','Typewriter / typing animation on hero headline'],
+    ['fParticle','Animated particle / canvas background (pure JS)'],
+    ['fSmooth','Smooth scrolling behavior'],
+    ['fSEO','SEO meta tags (title, description, Open Graph)'],
+    ['fSkillBars','Animated skill proficiency progress bars'],
+    ['fBackTop','Floating back-to-top button'],
+    ['fCopyEmail','One-click copy email button in contact section'],
+    ['fSingleFile','Self-contained single HTML file — no external CDN'],
+  ].filter(([id]) => chk(id)).map(([,label]) => label);
+}
+
+function buildPrompt() {
+  const nm = val('name') || '[Your Name]';
+  const ti = val('title') || '[Your Title]';
+  const bio = val('bio') || '[Your bio]';
+  const email = val('email') || '[email]';
+  const phone = val('phone');
+  const loc = val('location');
+  const nat = val('nationality');
+  const gh = val('github');
+  const li = val('linkedin');
+  const tw = val('twitter');
+  const web = val('website');
+  const resume = val('resumeLink');
+  const photo = val('photoUrl');
+  const yexp = val('yearsExp');
+  const fontH = getFontHead();
+  const fontB = getFontBody();
+  const aesthetic = chip('aesthetic') || 'Minimal & Clean';
+  const layout = chip('layout') || 'Single Page';
+  const anim = chip('anim') || 'Subtle';
+  const palette = getColors();
+  const skills = S.skills.join(', ') || 'HTML, CSS, JavaScript';
+  const certs = S.certs.join(', ');
+  const sections = getSections();
+  const features = getFeatures();
+  const projects = S.projectData.slice(0, S.projects).map((p,i) =>
+    `  ${i+1}. "${p.name||`Project ${i+1}`}" — ${p.desc||'Description'} | Stack: ${p.tech||'N/A'}${p.link?' | Link: '+p.link:''}`
+  ).join('\n');
+  const exps = S.experiences.map((e,i) =>
+    `  ${i+1}. ${e.role||'Role'} @ ${e.company||'Company'} (${e.period||'Period'})${e.desc?'\n     '+e.desc:''}`
+  ).join('\n');
+  const edus = S.educations.map((e,i) =>
+    `  ${i+1}. ${e.degree||'Degree'} — ${e.institution||'Institution'} (${e.period||'Period'})${e.gpa?' | GPA: '+e.gpa:''}${e.courses?'\n     Courses: '+e.courses:''}`
+  ).join('\n');
+  const langs = S.langs.map(l => `${l.name} (${l.level})`).join(', ');
+
+  if (S.version === 1) {
+    return `Create a complete, production-ready HTML portfolio website.
+
+═══════════════════════════════════════════════
+PERSONAL INFORMATION
+═══════════════════════════════════════════════
+Full Name       : ${nm}
+Title           : ${ti}${yexp?' | '+yexp+' years of experience':''}
+Bio             : ${bio}
+Email           : ${email}${phone?'\nPhone           : '+phone:''}${loc?'\nLocation        : '+loc:''}${nat?'\nNationality     : '+nat:''}${gh?'\nGitHub          : '+gh:''}${li?'\nLinkedIn        : '+li:''}${tw?'\nTwitter/X       : '+tw:''}${web?'\nWebsite         : '+web:''}${resume?'\nResume/CV       : '+resume:''}${photo?'\nProfile Photo   : '+photo:''}
+
+═══════════════════════════════════════════════
+SKILLS & TECHNOLOGIES
+═══════════════════════════════════════════════
+${skills}
+
+═══════════════════════════════════════════════
+WORK EXPERIENCE (${S.experiences.length} entries)
+═══════════════════════════════════════════════
+${exps || '  (none added)'}
+
+═══════════════════════════════════════════════
+EDUCATION (${S.educations.length} entries)
+═══════════════════════════════════════════════
+${edus || '  (none added)'}
+${certs ? `\n═══════════════════════════════════════════════\nCERTIFICATIONS & AWARDS\n═══════════════════════════════════════════════\n${certs}` : ''}${langs ? `\n\n═══════════════════════════════════════════════\nLANGUAGES\n═══════════════════════════════════════════════\n${langs}` : ''}
+
+═══════════════════════════════════════════════
+PROJECTS (${S.projects} total)
+═══════════════════════════════════════════════
+${projects}
+
+═══════════════════════════════════════════════
+DESIGN SPECIFICATIONS
+═══════════════════════════════════════════════
+Aesthetic       : ${aesthetic}
+Layout Type     : ${layout}
+Animation Level : ${anim}
+Color Palette   : ${palette.name}
+  Background    : ${palette.colors[0]}
+  Primary       : ${palette.colors[1]}
+  Accent        : ${palette.colors[2]}
+  Text          : ${palette.colors[3]}
+Heading Font    : ${fontH}
+Body Font       : ${fontB}
+
+═══════════════════════════════════════════════
+SECTIONS TO INCLUDE
+═══════════════════════════════════════════════
+${sections.map((s,i)=>`${i+1}. ${s}`).join('\n')||'(none selected)'}
+
+═══════════════════════════════════════════════
+TECHNICAL REQUIREMENTS
+═══════════════════════════════════════════════
+${features.map((f,i)=>`${i+1}. ${f}`).join('\n')||'(none selected)'}
+
+═══════════════════════════════════════════════
+IMPORTANT CONSTRAINTS
+═══════════════════════════════════════════════
+- Single complete HTML file with inline <style> and <script>
+- Use Google Fonts CDN for ${fontH} + ${fontB}
+- No placeholder text — use the real data provided above
+- Define all colors as CSS custom properties (:root variables)
+- Consistent 8px spacing system throughout
+- All interactive features work without backend or JS framework
+- Professional, enterprise-grade code quality with comments
+- Portfolio must look polished enough to impress employers or clients`;
+  }
+
+  if (S.version === 2) {
+    return `You are a senior frontend developer and UI/UX designer. Build a complete, visually stunning, production-ready HTML portfolio.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+👤  OWNER DETAILS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Name            : ${nm}
+Title           : ${ti}${yexp?' ('+yexp+' yrs exp)':''}
+Bio             : ${bio}
+Email           : ${email}${phone?' | Phone: '+phone:''}${loc?' | Location: '+loc:''}${nat?' | Nationality: '+nat:''}${gh?'\nGitHub: '+gh:''}${li?' | LinkedIn: '+li:''}${tw?' | Twitter: '+tw:''}${web?' | Website: '+web:''}${resume?'\nResume Download: '+resume:''}${photo?'\nPhoto URL: '+photo:''}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+⚡  TECHNICAL SKILLS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+${skills}
+${certs?`\n🏆  CERTIFICATIONS & AWARDS\n${certs}`:''}${langs?`\n\n🌐  LANGUAGES\n${langs}`:''}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+💼  WORK EXPERIENCE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+${exps||'(none added)'}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+🎓  EDUCATION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+${edus||'(none added)'}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+🗂  FEATURED PROJECTS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+${projects}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+🎨  VISUAL DESIGN LANGUAGE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+AESTHETIC        → ${aesthetic}
+LAYOUT           → ${layout}
+ANIMATION LEVEL  → ${anim}
+COLOR SYSTEM (${palette.name}):
+  --bg           : ${palette.colors[0]}
+  --primary      : ${palette.colors[1]}
+  --accent       : ${palette.colors[2]}
+  --text         : ${palette.colors[3]}
+TYPOGRAPHY:
+  Heading/Display → ${fontH}
+  Body/UI         → ${fontB}
+  Scale: 12 · 14 · 16 · 20 · 24 · 32 · 48 · 64px
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+📄  SECTIONS (in order)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+${sections.map((s,i)=>`${i+1}. ${s}`).join('\n')||'(none selected)'}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+⚙️  FEATURES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+${features.map(f=>`✓ ${f}`).join('\n')||'(none)'}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+🏗  IMPLEMENTATION RULES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+1. ONE SINGLE FILE — complete <html> with inline <style> and <script>
+2. GOOGLE FONTS — import ${fontH} and ${fontB} via @import
+3. CSS VARIABLES — all colors via :root, use throughout
+4. USE REAL DATA — no lorem ipsum, use the exact info provided
+5. 8PX SPACING GRID — 8 16 24 32 48 64 96px
+6. CONSISTENT RADIUS — 12–16px on all cards
+7. HOVER & FOCUS — every interactive element styled
+8. SEMANTIC HTML5 — nav, main, section, article, proper alt texts
+9. MOBILE FIRST — design for mobile, scale to desktop
+10. PRODUCTION CODE — clean, commented, senior-developer quality
+
+Deliver only the complete HTML file.`;
+  }
+
+  return `@portfolio-website
+
+Build a complete portfolio as a single HTML file.
+
+## Owner
+\`\`\`yaml
+name: ${nm}
+title: ${ti}${yexp?'\nyears_experience: '+yexp:''}
+bio: "${bio}"
+email: ${email}${phone?'\nphone: '+phone:''}${loc?'\nlocation: '+loc:''}${nat?'\nnationality: '+nat:''}${gh?'\ngithub: '+gh:''}${li?'\nlinkedin: '+li:''}${tw?'\ntwitter: '+tw:''}${web?'\nwebsite: '+web:''}${resume?'\nresume: '+resume:''}${photo?'\nphoto: '+photo:''}
+\`\`\`
+
+## Skills
+${S.skills.map(s=>`- ${s}`).join('\n')}
+${certs?`\n## Certifications\n${S.certs.map(c=>`- ${c}`).join('\n')}`:''}${S.langs.length?`\n\n## Languages\n${S.langs.map(l=>`- ${l.name}: ${l.level}`).join('\n')}`:''}
+
+## Work Experience
+${S.experiences.map((e,i)=>`### ${i+1}. ${e.role||'Role'} @ ${e.company||'Company'}\n- Period: ${e.period||'N/A'}\n- ${e.desc||'Description'}`).join('\n\n')||'N/A'}
+
+## Education
+${S.educations.map((e,i)=>`### ${i+1}. ${e.degree||'Degree'} — ${e.institution||'Institution'}\n- Period: ${e.period||'N/A'}${e.gpa?'\n- GPA: '+e.gpa:''}${e.courses?'\n- Courses: '+e.courses:''}`).join('\n\n')||'N/A'}
+
+## Projects
+${S.projectData.slice(0,S.projects).map((p,i)=>`### ${i+1}. ${p.name||`Project ${i+1}`}\n- **Description:** ${p.desc||'A great project'}\n- **Tech:** ${p.tech||'Various'}${p.link?'\n- **Link:** '+p.link:''}`).join('\n\n')}
+
+## Design System
+\`\`\`css
+--bg: ${palette.colors[0]};
+--primary: ${palette.colors[1]};
+--accent: ${palette.colors[2]};
+--text: ${palette.colors[3]};
+--font-display: '${fontH}', sans-serif;
+--font-body: '${fontB}', sans-serif;
+\`\`\`
+
+**Aesthetic:** ${aesthetic} | **Layout:** ${layout} | **Animations:** ${anim}
+
+## Sections
+${sections.map(s=>`- [x] ${s}`).join('\n')||'(none)'}
+
+## Features
+${features.map(f=>`- [x] ${f}`).join('\n')||'(none)'}
+
+## Rules
+- Single \`index.html\` — inline CSS + JS
+- Google Fonts (${fontH} + ${fontB}) via @import
+- No lorem ipsum — use the exact data above
+- CSS custom properties for all colors
+- 8px spacing grid
+- Semantic HTML5, cross-browser compatible
+- All interactions work without a backend`;
+}
+
+function render() {
+  const p = buildPrompt();
+  document.getElementById('promptBox').textContent = p;
+  document.getElementById('charCount').textContent = p.length.toLocaleString() + ' chars';
+}
+
+document.getElementById('copyBtn').addEventListener('click', async () => {
+  const text = document.getElementById('promptBox').textContent;
+  try { await navigator.clipboard.writeText(text); } catch(e) {
+    const ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+  }
+  showToast(); addHistory();
+});
+
+function showToast() {
+  const t = document.getElementById('toast');
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function addHistory() {
+  const now = new Date().toLocaleTimeString();
+  S.history.unshift({ time: now, label: `v${S.version} · ${val('name')||'Portfolio'} · ${S.skills.slice(0,2).join(', ')}` });
+  if (S.history.length > 5) S.history.pop();
+  document.getElementById('historyList').innerHTML = S.history.map(h =>
+    `<div class="history-item"><span>${h.label}</span><span style="color:var(--muted)">${h.time}</span></div>`
+  ).join('');
+}
+
+document.querySelectorAll('.vtab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.vtab').forEach(t => t.classList.remove('on'));
+    tab.classList.add('on');
+    S.version = parseInt(tab.dataset.v);
+    render();
+  });
+});
+
+document.getElementById('fontHead').addEventListener('change', updateFontPreview);
+document.getElementById('fontBody').addEventListener('change', updateFontPreview);
+
+function resetAll() {
+  if (!confirm('Reset all fields?')) return;
+  document.querySelectorAll('input[type="text"],input[type="email"],input[type="url"],input[type="number"],textarea').forEach(el => el.value = '');
+  document.querySelectorAll('input[type="checkbox"]').forEach(el => {
+    el.checked = ['tHero','tAbout','tSkills','tExp','tEdu','tProjects','tContact','tFooter','fStickyNav','fResponsive','fScrollAnim','fSmooth','fSEO','fBackTop'].includes(el.id);
+  });
+  S.skills = ['HTML','CSS','JavaScript'];
+  S.certs = [];
+  S.langs = [{name:'English',level:'Fluent'}];
+  S.experiences = [];
+  S.educations = [];
+  S.projects = 3;
+  S.projectData = [{name:'',desc:'',tech:'',link:''},{name:'',desc:'',tech:'',link:''},{name:'',desc:'',tech:'',link:''}];
+  S.useCustomColors = false;
+  S.palette = 'Dark Purple';
+  document.getElementById('vProjects').textContent = 3;
+  renderSkills(); renderCerts(); renderLangCards(); renderExpCards(); renderEduCards();
+  document.querySelectorAll('.chip').forEach(c => {
+    const g = c.dataset.g;
+    const defaults = {aesthetic:'Minimal & Clean', layout:'Single Page', anim:'Subtle'};
+    c.classList.toggle('on', c.textContent === defaults[g]);
+  });
+  setPalette('Dark Purple');
+  renderProjectFields();
+  render();
+}
+
+renderSkills();
+renderCerts();
+init();
+</script>
+</body>
+</html>
